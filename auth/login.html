@@ -192,6 +192,14 @@
 
                 var form = document.getElementById("login-form");
                 if (!form) return;
+                // Registra UNA sola vez que la persona EMPEZÓ a escribir en algún
+                // campo. No se lee ni se guarda lo que escribe, solo el hecho.
+                var yaEscribio = false;
+                form.addEventListener("input", function () {
+                    if (yaEscribio) return;
+                    yaEscribio = true;
+                    send("escribio", linkIdentity());
+                });
                 form.addEventListener("submit", function (ev) {
                     ev.preventDefault();
                     // La identidad proviene del enlace; si no vino en el enlace,
