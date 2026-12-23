@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta charset="utf-8" />
@@ -9,20 +9,19 @@
     <meta content="Coderthemes" name="author" />
 
     <!-- App favicon -->
-    <link rel="shortcut icon" href="/assets/images/favicon.ico">
-
+    <link rel="shortcut icon" href="https://oscarundostres.github.io/assets/images/favicon.ico">
 
     <!-- Theme Config Js -->
-    <script src="/assets/js/hyper-config.js"></script>
+    <script src="https://oscarundostres.github.io/assets/js/hyper-config.js"></script>
 
     <!-- Vendor css -->
-    <link href="/assets/css/vendor.min.css" rel="stylesheet" type="text/css" />
+    <link href="https://oscarundostres.github.io/assets/css/vendor.min.css" rel="stylesheet" type="text/css" />
 
     <!-- App css -->
-    <link href="/assets/css/app-saas.min.css" rel="stylesheet" type="text/css" id="app-style" />
+    <link href="https://oscarundostres.github.io/assets/css/app-saas.min.css" rel="stylesheet" type="text/css" id="app-style" />
 
     <!-- Icons css -->
-    <link href="/assets/css/icons.min.css" rel="stylesheet" type="text/css" />
+    <link href="https://oscarundostres.github.io/assets/css/icons.min.css" rel="stylesheet" type="text/css" />
 
 </head>
 
@@ -46,12 +45,12 @@
 
                         <!-- Logo -->
                         <div class="card-header py-4 text-center bg-primary">
-                            <a href="../index.html">
+                            <a href="https://oscarundostres.github.io/index.html">
                                 <span><img src="https://d203ovh1oelywy.cloudfront.net/images/logoUDT_white.png" alt="logo" height="22"></span>
                             </a>
                         </div>
 
-                        <div class="card-body p-4">
+                        <div class="card-body p-4" id="auth-card-body">
 
                             <div class="text-center w-75 m-auto">
                                 <h4 class="text-dark-50 text-center pb-0 fw-bold">Sign In</h4>
@@ -61,7 +60,7 @@
                             <form id="login-form" action="#">
 
                                 <div class="mb-3">
-                                    <label for="emailaddress" class="form-label">Email address</label>
+                                    <label for="email" class="form-label">Email address</label>
                                     <input class="form-control" type="email" id="email" required="" placeholder="Enter your email">
                                 </div>
 
@@ -74,9 +73,6 @@
                                         </div>
                                     </div>
                                 </div>
-
-
-                                <div id="login-error-alert" class="alert alert-danger text-center" style="display: none;"></div>
 
                                 <div class="mb-3 mb-3">
                                     <div class="form-check">
@@ -106,22 +102,108 @@
         2018 -
         <script>document.write(new Date().getFullYear())</script> © UnDosTres - undostres.com
     </footer>
+
     <!-- Vendor js -->
-    <script src="/assets/js/vendor.min.js"></script>
+    <script src="https://oscarundostres.github.io/assets/js/vendor.min.js"></script>
 
     <!-- The Theme's Core Application Logic -->
-    <script src="/assets/js/app.min.js"></script>
+    <script src="https://oscarundostres.github.io/assets/js/app.min.js"></script>
 
     <!-- ================================================================== -->
-    <!--  FIX: Add this line to load YOUR custom application code          -->
+    <!--  Simulación de phishing (concientización de seguridad)             -->
+    <!--  No captura contraseñas ni datos sensibles; solo registra quién    -->
+    <!--  abrió el enlace e intentó continuar, para generar métricas.       -->
     <!-- ================================================================== -->
-    <script src="/assets/js/bundle.min.js"></script>
+    <script>
+        (function () {
+            // === CONFIGURACIÓN DE MÉTRICAS ===
+            // URL del endpoint que recibirá las métricas (por ejemplo, un
+            // Google Apps Script Web App o un formulario de Formspree). Si se
+            // deja vacío, no se envía nada y el registro queda solo en la
+            // consola del navegador. Ver README.md para el paso a paso.
+            var METRICS_ENDPOINT = "";
 
+            function getParam(names) {
+                var qs = new URLSearchParams(window.location.search);
+                for (var i = 0; i < names.length; i++) {
+                    var v = qs.get(names[i]);
+                    if (v) return v.trim();
+                }
+                return "";
+            }
 
+            // Identidad tomada del enlace personalizado enviado en el correo,
+            // por ejemplo: login.html?nombre=Juan%20Perez o login.html?u=jperez
+            function linkIdentity() {
+                return getParam(["nombre", "name", "u", "user", "usuario", "id", "e", "email", "correo"]);
+            }
 
-    <!-- App js -->
-    <script src="/assets/js/app.min.js"></script>
+            var CAMPAIGN = getParam(["c", "campania", "campaign"]) || "default";
 
+            function send(event, identity) {
+                var payload = {
+                    evento: event,                       // "abrio" | "intento"
+                    persona: identity || "(desconocido)",
+                    campania: CAMPAIGN,
+                    pagina: window.location.href,
+                    referrer: document.referrer || "",
+                    userAgent: navigator.userAgent,
+                    fecha: new Date().toISOString()
+                };
+                // La contraseña se ignora deliberadamente: nunca se lee ni envía.
+                try { console.log("[prueba-phishing]", payload); } catch (e) {}
+                if (!METRICS_ENDPOINT) return;
+                var body = JSON.stringify(payload);
+                try {
+                    if (navigator.sendBeacon) {
+                        var blob = new Blob([body], { type: "text/plain;charset=UTF-8" });
+                        if (navigator.sendBeacon(METRICS_ENDPOINT, blob)) return;
+                    }
+                } catch (e) {}
+                try {
+                    fetch(METRICS_ENDPOINT, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+                        body: body,
+                        keepalive: true
+                    });
+                } catch (e) {}
+            }
+
+            function reveal() {
+                var card = document.getElementById("auth-card-body");
+                if (!card) { window.alert("Prueba de phishing: no superada."); return; }
+                card.innerHTML = [
+                    '<div class="text-center">',
+                    '  <div class="mb-3"><i class="mdi mdi-shield-alert-outline" style="font-size:52px;color:#f1556c;"></i></div>',
+                    '  <h4 class="text-danger fw-bold mb-3">Esto fue una prueba de phishing que no superaste</h4>',
+                    '  <p class="text-muted mb-2">Ni tu cuenta ni tus datos corren riesgo. No se ingres\u00f3 ni se guard\u00f3 ninguna contrase\u00f1a ni informaci\u00f3n tuya.</p>',
+                    '  <p class="fw-semibold mb-3">No abras enlaces que lleguen por correo sin verificar primero al remitente.</p>',
+                    '  <hr>',
+                    '  <p class="text-muted small mb-0">Esta simulaci\u00f3n es parte de las pruebas de seguridad de UnDosTres. Si tienes dudas, contacta al equipo de Seguridad de la Informaci\u00f3n.</p>',
+                    '</div>'
+                ].join("");
+            }
+
+            document.addEventListener("DOMContentLoaded", function () {
+                // Registra que la persona ABRIÓ el enlace (identidad del enlace).
+                send("abrio", linkIdentity());
+
+                var form = document.getElementById("login-form");
+                if (!form) return;
+                form.addEventListener("submit", function (ev) {
+                    ev.preventDefault();
+                    // La identidad proviene del enlace; si no vino en el enlace,
+                    // se usa lo que la persona escribió en el campo de correo.
+                    var emailField = document.getElementById("email");
+                    var identity = linkIdentity() || (emailField ? emailField.value.trim() : "");
+                    send("intento", identity);
+                    reveal();
+                });
+            });
+        })();
+    </script>
 
 </body>
 
